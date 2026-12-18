@@ -95,7 +95,7 @@ export class ToolStreamParser {
     while ((nl = this.partial.indexOf('\n')) !== -1) {
       const line = this.partial.slice(0, nl)
       this.partial = this.partial.slice(nl + 1)
-      this.handleLine(line, out)
+      this.handleLine(line, out, true)
     }
     return out
   }
@@ -104,7 +104,7 @@ export class ToolStreamParser {
   end(): ParsedChunk {
     const out: ParsedChunk = { texts: [], tools: [] }
     if (this.partial) {
-      this.handleLine(this.partial, out)
+      this.handleLine(this.partial, out, false)
       this.partial = ''
     }
     // Give up on unparseable accumulated tool JSON — show it as text.
@@ -123,7 +123,7 @@ export class ToolStreamParser {
     return out
   }
 
-  private handleLine(line: string, out: ParsedChunk): void {
+  private handleLine(line: string, out: ParsedChunk, hadNewline: boolean): void {
     const trimmed = line.trim()
 
     // Inside a multi-line TOOL json that failed to parse so far.
@@ -179,9 +179,9 @@ export class ToolStreamParser {
       return
     }
 
-    // Plain commentary line (keep empty lines only if there is prior text —
-    // trailing newlines between tool calls are noise).
-    out.texts.push(line)
+    // Plain commentary line — keep the newline so markdown structure
+    // (paragraphs, lists) survives streaming.
+    out.texts.push(hadNewline ? line + '\n' : line)
   }
 
   private startTool(payload: string, out: ParsedChunk): void {

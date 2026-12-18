@@ -110,13 +110,13 @@ export default function App() {
         {sidebarOpen && (
           <>
             <div
-              className="h-full flex-none relative z-40 max-lg:shadow-[8px_0_40px_rgba(0,0,0,0.5)]"
+              className="h-full flex-none relative z-40 max-lg:absolute max-lg:inset-y-0 max-lg:left-0 max-lg:shadow-[8px_0_40px_rgba(0,0,0,0.5)]"
               style={{ width: sidebarWidth }}
             >
               <Sidebar />
             </div>
             <div
-              className="fc-drag z-40"
+              className="fc-drag z-40 max-lg:hidden"
               style={{ left: sidebarWidth - 3 }}
               onPointerDown={startDrag('sidebar')}
               role="separator"
@@ -134,7 +134,7 @@ export default function App() {
         {chatOpen && (
           <>
             <div
-              className="fc-drag z-40"
+              className="fc-drag z-40 max-lg:hidden"
               style={{ right: chatWidth - 3 }}
               onPointerDown={startDrag('chat')}
               role="separator"
@@ -142,7 +142,7 @@ export default function App() {
               aria-label="Изменить ширину чата"
             />
             <div
-              className="h-full flex-none relative z-40 max-lg:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
+              className="h-full flex-none relative z-40 max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
               style={{ width: chatWidth }}
             >
               <ChatPane />

@@ -6,3 +6,4 @@ dist-ssr
 coverage
 *.log
 .vite
+smoke-*.png

@@ -19,6 +19,8 @@ export interface ProviderDef {
   label: string
   url: string
   sendModel: boolean
+  /** Fixed model id for providers whose catalog differs from Pollinations'. */
+  defaultModel?: string
   referrer?: boolean
   /** pollinations accepts an optional JWT for higher rate limits */
   token?: boolean
@@ -38,12 +40,14 @@ export const PROVIDERS: ProviderDef[] = [
     label: 'Hack Club AI',
     url: 'https://ai.hackclub.com/chat/completions',
     sendModel: true,
+    defaultModel: 'qwen/qwen3-32b',
   },
   {
     id: 'airforce',
     label: 'AirForce',
     url: 'https://api.airforce/v1/chat/completions',
     sendModel: true,
+    defaultModel: 'gpt-4o-mini',
   },
 ]
 
@@ -176,7 +180,8 @@ async function* streamProvider(
 
   const variants: Record<string, unknown>[] = []
   const base: Record<string, unknown> = { messages, stream: true, temperature }
-  if (def.sendModel && model) base.model = model
+  const bodyModel = def.defaultModel ?? (def.sendModel ? model : undefined)
+  if (bodyModel) base.model = bodyModel
   if (def.referrer) base.referrer = 'forcecode'
   variants.push(base)
   if (base.model !== undefined) {
@@ -450,9 +455,14 @@ export async function fetchModels(timeoutMs = 6000): Promise<ModelOption[]> {
     })
     if (!res.ok) return FALLBACK_MODELS
     const json = await res.json()
-    if (!Array.isArray(json)) return FALLBACK_MODELS
+    const list: unknown[] = Array.isArray(json)
+      ? json
+      : json && typeof json === 'object' && Array.isArray((json as { models?: unknown[] }).models)
+        ? (json as { models: unknown[] }).models
+        : []
+    if (list.length === 0) return FALLBACK_MODELS
     const models: ModelOption[] = []
-    for (const item of json) {
+    for (const item of list) {
       if (typeof item === 'string') {
         models.push({ id: item, label: item })
         continue

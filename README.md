@@ -21,6 +21,16 @@ Forcecode — веб-рабочее пространство, где AI-аген
 | 🎛 **Палитра команд** | `Ctrl+K` — файлы, шаблоны, действия |
 | 🧰 **Шаблоны** | Змейка, лендинг, Todo, калькулятор — загружаются в один клик |
 
+## 📸 Скриншоты
+
+| Рабочее пространство | Агент собирает проект |
+|---|---|
+| ![workspace](docs/screenshots/01-workspace.png) | ![agent](docs/screenshots/02-agent-build.png) |
+
+| Живое превью | Палитра команд (Ctrl+K) | Настройки |
+|---|---|---|
+| ![preview](docs/screenshots/03-preview.png) | ![palette](docs/screenshots/04-palette.png) | ![settings](docs/screenshots/05-settings.png) |
+
 ## 🧠 Бесплатные ИИ-сервисы (без ключей)
 
 Приложение само выбирает рабочий сервис и переключается при ошибках:
@@ -51,6 +61,16 @@ npm run dev        # http://localhost:5173
 npm run build      # tsc + vite build → dist/
 npm run preview    # предпросмотр собранной версии
 npm test           # 53 юнит- и интеграционных тестов (vitest)
+```
+
+### Headless E2E-смоук (опционально)
+
+Поднимает реальный браузер, прогоняет агента от чата до превью, снимает
+скриншоты и падает на любой ошибке страницы:
+
+```bash
+npm i --no-save puppeteer-core @sparticuz/chromium
+node scripts/smoke.mjs
 ```
 
 ## ⌨️ Горячие клавиши

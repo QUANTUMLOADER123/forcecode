@@ -271,7 +271,6 @@ export async function runAgentTurn(
       await handle(chunk)
     }
     const fin = parser.end()
-    await handle('')
     for (const t of fin.texts) {
       if (!t) continue
       text += t

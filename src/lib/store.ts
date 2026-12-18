@@ -714,9 +714,37 @@ export const useStore = create<StoreState>((set, get) => {
   }
 })
 
-// Derived helpers as selectors
-export const selectTree = (s: StoreState): TreeNode[] => buildTree(s.vfs)
-export const selectStats = (s: StoreState) => vfsStats(s.vfs)
-export const selectFileList = (s: StoreState): string[] => listFiles(s.vfs)
+// Derived helpers as selectors (memoized per vfs identity — chat streaming
+// must not rebuild the tree on every token).
+const treeCache = new WeakMap<VFS, TreeNode[]>()
+const statsCache = new WeakMap<VFS, ReturnType<typeof vfsStats>>()
+const filesCache = new WeakMap<VFS, string[]>()
+
+export const selectTree = (s: StoreState): TreeNode[] => {
+  let t = treeCache.get(s.vfs)
+  if (!t) {
+    t = buildTree(s.vfs)
+    treeCache.set(s.vfs, t)
+  }
+  return t
+}
+
+export const selectStats = (s: StoreState) => {
+  let st = statsCache.get(s.vfs)
+  if (!st) {
+    st = vfsStats(s.vfs)
+    statsCache.set(s.vfs, st)
+  }
+  return st
+}
+
+export const selectFileList = (s: StoreState): string[] => {
+  let f = filesCache.get(s.vfs)
+  if (!f) {
+    f = listFiles(s.vfs)
+    filesCache.set(s.vfs, f)
+  }
+  return f
+}
 export { formatSize, imageUrl }
 export type { StoreState }

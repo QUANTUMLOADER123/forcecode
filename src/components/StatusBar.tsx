@@ -27,7 +27,7 @@ export function StatusBar() {
         {running ? 'агент работает' : demoActive ? 'офлайн-демо' : providerLabel ? `live · ${providerLabel}` : 'ожидание'}
       </span>
 
-      <span className="text-fc-border-foreground/40 opacity-40 flex-none">│</span>
+      <span className="opacity-40 flex-none">│</span>
 
       <span className="font-mono flex-none" title="Выбранная модель">
         {demoActive ? 'demo-script' : model}

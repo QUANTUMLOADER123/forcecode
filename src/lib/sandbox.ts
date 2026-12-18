@@ -75,6 +75,20 @@ export function runJs(code: string, timeoutMs = 5000): Promise<RunResult> {
     const boot = `<!doctype html><html><head><meta charset="utf-8"></head><body><script>
 (function () {
   var post = function (d) { try { parent.postMessage(d, '*'); } catch (e) {} };
+  // Opaque origins have no Storage — shim it so apps relying on localStorage run.
+  try {
+    var mem = {};
+    var shim = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; },
+      clear: function () { mem = {}; },
+      key: function (i) { return Object.keys(mem)[i] || null; }
+    };
+    Object.defineProperty(shim, 'length', { get: function () { return Object.keys(mem).length; } });
+    Object.defineProperty(window, 'localStorage', { value: shim, configurable: true });
+    Object.defineProperty(window, 'sessionStorage', { value: shim, configurable: true });
+  } catch (e) {}
   var fmt = function (a) {
     return Array.prototype.map.call(a, function (x) {
       if (typeof x === 'string') return x;
@@ -135,8 +149,20 @@ export function buildPreviewHtml(vfs: VFS, entryPath: string): string {
     return `<script data-fc-inlined="${escapeHtml(src)}"${pre}${post}>\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`
   })
 
-  // Error bridge: forward runtime errors to the terminal.
-  const bridge = `<script>window.addEventListener('error',function(e){try{parent.postMessage({__fc:'preview-error',message:e.message+' (line '+e.lineno+')'},'*')}catch(x){}});</script>`
+  // Local <img src="/path.png">: image files store a URL (or data:) as content.
+  html = html.replace(/<img\b([^>]*?)src=["']([^"']+)["']([^>]*?)>/gi, (full, pre: string, src: string, post: string) => {
+    if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('blob:')) return full
+    const stored = readFile(vfs, resolveRelative(entry, src))
+    if (stored === null) return full
+    const target = stored.trim()
+    if (/^(https?:)?\/\//i.test(target) || target.startsWith('data:') || target.startsWith('blob:')) {
+      return `<img${pre}src="${escapeHtml(target)}"${post}>`
+    }
+    return full
+  })
+
+  // Bridge: shim localStorage (opaque origin has none) + forward runtime errors.
+  const bridge = `<script>(function(){try{var mem={};var shim={getItem:function(k){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null},setItem:function(k,v){mem[k]=String(v)},removeItem:function(k){delete mem[k]},clear:function(){mem={}},key:function(i){return Object.keys(mem)[i]||null}};Object.defineProperty(shim,"length",{get:function(){return Object.keys(mem).length}});Object.defineProperty(window,"localStorage",{value:shim,configurable:true});Object.defineProperty(window,"sessionStorage",{value:shim,configurable:true});}catch(e){}})();window.addEventListener('error',function(e){try{parent.postMessage({__fc:'preview-error',message:e.message+' (line '+e.lineno+')'},'*')}catch(x){}});<\/script>`
   if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, (m) => m + bridge)
   else html = bridge + html
 

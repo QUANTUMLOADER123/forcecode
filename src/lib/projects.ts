@@ -833,7 +833,7 @@ function evaluate() {
   if (!expr) return;
   try {
     // Only allow safe characters, then compute.
-    if (!/^[0-9+\-*/.() %]+$/.test(expr)) throw new Error('bad chars');
+    if (!/^[0-9+\\-*/.() %]+$/.test(expr)) throw new Error('bad chars');
     const result = Function('"use strict"; return (' + expr.replace(/%/g, '/100') + ')')();
     if (!isFinite(result)) throw new Error('undefined');
     expr = String(Math.round(result * 1e10) / 1e10);
@@ -867,7 +867,7 @@ document.querySelector('[data-act="back"]').addEventListener('click', () => {
 document.querySelector('[data-act="eq"]').addEventListener('click', evaluate);
 
 window.addEventListener('keydown', (e) => {
-  if (/^[0-9+\-*/.()]$/.test(e.key)) press(e.key);
+  if (/^[0-9+\\-*/.()]$/.test(e.key)) press(e.key);
   else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); evaluate(); }
   else if (e.key === 'Backspace') { expr = expr.slice(0, -1); show(expr); }
   else if (e.key === 'Escape') { expr = ''; show(''); }

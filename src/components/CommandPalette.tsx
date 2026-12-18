@@ -40,18 +40,18 @@ export function CommandPalette() {
     const actions: PaletteItem[] = [
       { id: 'run', label: 'Запустить текущий файл', hint: 'Ctrl+Enter', icon: Play, group: 'Действия', run: () => s.runActiveFile() },
       { id: 'preview', label: 'Открыть превью', icon: Eye, group: 'Действия', run: () => s.openPreview(s.activeTab || '/index.html') },
+      { id: 'clear-term', label: 'Очистить терминал', icon: Eraser, group: 'Действия', run: () => s.clearTerminal() },
+      { id: 'clear-chat', label: 'Очистить чат', icon: Eraser, group: 'Действия', run: () => s.clearChat() },
+      { id: 'settings', label: 'Настройки', hint: 'модели и сервисы', icon: Settings, group: 'Действия', run: () => s.setSettingsOpen(true) },
+      { id: 'reset', label: 'Сбросить workspace', icon: RotateCcw, group: 'Действия', run: () => s.resetWorkspace() },
       { id: 'sidebar', label: 'Панель файлов', hint: 'Ctrl+B', icon: FileCode, group: 'Вид', run: () => s.toggleSidebar() },
       { id: 'chat', label: 'Чат агента', icon: Sparkles, group: 'Вид', run: () => s.toggleChat() },
       { id: 'term', label: 'Терминал', icon: Terminal, group: 'Вид', run: () => s.setBottomTab('terminal') },
       { id: 'images', label: 'Изображения', icon: Eye, group: 'Вид', run: () => s.setBottomTab('images') },
-      { id: 'clear-term', label: 'Очистить терминал', icon: Eraser, group: 'Действия', run: () => s.clearTerminal() },
-      { id: 'clear-chat', label: 'Очистить чат', icon: Eraser, group: 'Действия', run: () => s.clearChat() },
-      { id: 'settings', label: 'Настройки', hint: 'модели и сервисы', icon: Settings, group: 'Действия', run: () => s.setSettingsOpen(true) },
       { id: 'tpl-snake', label: 'Шаблон: Змейка', icon: Gamepad2, group: 'Шаблоны', run: () => void s.loadProject('snake') },
       { id: 'tpl-landing', label: 'Шаблон: Лендинг', icon: LayoutTemplate, group: 'Шаблоны', run: () => void s.loadProject('landing') },
       { id: 'tpl-todo', label: 'Шаблон: Todo', icon: ListTodo, group: 'Шаблоны', run: () => void s.loadProject('todo') },
       { id: 'tpl-calc', label: 'Шаблон: Калькулятор', icon: Calculator, group: 'Шаблоны', run: () => void s.loadProject('calc') },
-      { id: 'reset', label: 'Сбросить workspace', icon: RotateCcw, group: 'Действия', run: () => s.resetWorkspace() },
     ]
 
     const fileItems: PaletteItem[] = files.map((path) => ({

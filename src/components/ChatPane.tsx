@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bot,
   Calculator,
+  ChevronRight,
   CirclePlay,
   Copy,
   Eraser,
@@ -411,6 +412,9 @@ export function ChatPane() {
         <div className="flex-1" />
         <button className="fc-icon-btn" onClick={clearChat} title="Очистить чат" aria-label="Очистить чат">
           <Eraser size={13.5} />
+        </button>
+        <button className="fc-icon-btn" onClick={() => useStore.getState().toggleChat()} title="Свернуть чат" aria-label="Свернуть чат">
+          <ChevronRight size={14.5} />
         </button>
         <button className="fc-icon-btn" onClick={() => setSettingsOpen(true)} title="Настройки" aria-label="Настройки">
           <Settings size={13.5} />
