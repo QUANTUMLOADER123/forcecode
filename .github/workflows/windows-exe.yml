@@ -25,41 +25,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build installer and capture diagnostics
+      - name: Build Windows installer
         shell: pwsh
         run: |
           npm run desktop:package 2>&1 | Tee-Object -FilePath build-output.txt
-          if ($LASTEXITCODE -ne 0) {
-            $buildExitCode = $LASTEXITCODE
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add build-output.txt
-            git commit -m 'CI: record Windows packaging diagnostics'
-            git push
-            exit $buildExitCode
-          }
-      - name: Copy the installer into the branch
-        shell: pwsh
-        run: |
-          try {
-            $installer = Get-ChildItem release -Filter '*.exe' | Select-Object -First 1
-            if (-not $installer) { throw 'Windows installer was not produced.' }
-            if ($installer.Length -gt 99000000) { throw "Installer exceeds GitHub's 100 MB file limit: $($installer.Length) bytes." }
-            Copy-Item $installer.FullName 'ForceCode-Setup.exe'
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add ForceCode-Setup.exe
-            git commit -m 'Build Windows installer executable'
-            git push
-          } catch {
-            $_ | Out-String | Set-Content publish-error.txt
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add publish-error.txt
-            git commit -m 'CI: record executable publish error'
-            git push
-            throw
-          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish single-file Windows installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: forcecode-v1.0.0
+          name: ForceCode for Windows 1.0.0
+          body: |
+            ForceCode desktop AI coding workspace for Windows x64.
+
+            Download **ForceCode Setup 1.0.0.exe** below and run it to install. No API key required. Pollinations is a free community service; Ollama is available for fully local use.
+          files: release/*.exe
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: false
+          prerelease: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
