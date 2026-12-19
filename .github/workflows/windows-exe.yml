@@ -38,6 +38,18 @@ jobs:
             git push
             exit $buildExitCode
           }
+      - name: Copy the installer into the branch
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter '*.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'Windows installer was not produced.' }
+          if ($installer.Length -gt 95000000) { throw "Installer is too large for a GitHub file ($($installer.Length) bytes)." }
+          Copy-Item $installer.FullName 'ForceCode-Setup.exe'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ForceCode-Setup.exe
+          git commit -m 'Build Windows installer executable'
+          git push
       - uses: actions/upload-artifact@v4
         if: always()
         with:
