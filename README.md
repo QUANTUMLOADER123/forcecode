@@ -31,6 +31,10 @@ Forcecode — веб-рабочее пространство, где AI-аген
 |---|---|---|
 | ![preview](docs/screenshots/03-preview.png) | ![palette](docs/screenshots/04-palette.png) | ![settings](docs/screenshots/05-settings.png) |
 
+| Галерея изображений |
+|---|
+| ![gallery](docs/screenshots/06-gallery.png) |
+
 ## 🧠 Бесплатные ИИ-сервисы (без ключей)
 
 Приложение само выбирает рабочий сервис и переключается при ошибках:
@@ -65,12 +69,14 @@ npm test           # 53 юнит- и интеграционных тестов (
 
 ### Headless E2E-смоук (опционально)
 
-Поднимает реальный браузер, прогоняет агента от чата до превью, снимает
-скриншоты и падает на любой ошибке страницы:
+Поднимает реальный браузер, прогоняет агента от чата до галереи (привет →
+калькулятор → палитра → настройки → генерация картинки → мобильный вьюпорт),
+проверяет состояние DOM на каждом шаге и падает на любой ошибке страницы:
 
 ```bash
 npm i --no-save puppeteer-core @sparticuz/chromium
-node scripts/smoke.mjs
+node scripts/smoke.mjs     # поведение: assertions + 0 page errors
+node scripts/shots.mjs     # скриншоты docs/screenshots/ (свежий браузер на кадр)
 ```
 
 ## ⌨️ Горячие клавиши
