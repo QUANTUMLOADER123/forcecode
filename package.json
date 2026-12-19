@@ -3,13 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "description": "Forcecode — AI agent workspace powered by 100% free LLM services, no API keys",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "app": "npm run build && npx -y electron@33.2.0 electron/main.cjs",
+    "exe": "npm run build && node scripts/build-exe.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
