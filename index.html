@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="ForceCode — бесплатный AI-агент для разработки. Без API-ключей, с локальными моделями и открытыми сервисами." />
+    <title>ForceCode — AI workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="ForceCode, главная"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="m13.2 2-9 11.1h6.3L9.8 22l10-12h-6.6L13.2 2Z"/></svg></span><span>force<span class="brand-light">code</span></span><span class="brand-version">BETA</span></a>
+        <button class="new-chat" id="newChat"><span>＋</span> Новый чат <kbd>⌘ K</kbd></button>
+        <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <button class="nav-item active" data-view="agent"><span class="nav-icon">◈</span> AI-агент <span class="live-dot"></span></button>
+        <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span> Проекты</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span> История</button>
+        <div class="side-label history-label">НЕДАВНИЕ</div>
+        <div class="recent-list" id="recentList"></div>
+        <div class="sidebar-spacer"></div>
+        <div class="usage-card"><div class="usage-head"><span class="usage-orb">✳</span><span>Ваши модели</span><span class="usage-free">БЕСПЛАТНО</span></div><p>Без подписки и API-ключей. Выбирайте способ работы.</p><button id="manageModels">Настроить модели <span>↗</span></button></div>
+        <button class="profile"><span class="avatar">F</span><span class="profile-name">Локальное пространство<small>Ваши данные в этом браузере</small></span><span class="dots">•••</span></button>
+      </aside>
+      <main class="main-area">
+        <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="breadcrumb">Моё пространство <span>/</span> <b id="crumbName">Новый чат</b></div><div class="top-actions"><span class="privacy"><i></i> Приватная сессия</span><button class="icon-button" id="helpButton" aria-label="Справка">?</button><button class="avatar top-avatar">F</button></div></header>
+        <section class="workspace" id="workspace">
+          <div class="welcome" id="welcome">
+            <div class="eyebrow"><span class="spark">✳</span> ВАШ AI-АГЕНТ ДЛЯ РАЗРАБОТКИ</div>
+            <h1>Создаём что-то<br/><span>крутое?</span></h1>
+            <p class="welcome-copy">Опишите задачу — помогу разобраться в коде, спланировать решение или начать с чистого листа.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-prompt="Помоги мне спланировать современное веб-приложение для управления личными финансами. Предложи архитектуру и стек."><span class="suggestion-icon violet">⌘</span><span><b>Спланировать приложение</b><small>От идеи до архитектуры</small></span><span class="suggest-arrow">↗</span></button>
+              <button class="suggestion" data-prompt="Объясни, как работает async/await в JavaScript. Покажи понятный пример и частые ошибки."><span class="suggestion-icon blue">{ }</span><span><b>Разобраться в концепции</b><small>Объяснения с примерами кода</small></span><span class="suggest-arrow">↗</span></button>
+              <button class="suggestion" data-prompt="Напиши функцию на JavaScript, которая удаляет дубликаты из массива объектов по указанному ключу. Добавь тесты."><span class="suggestion-icon green">⚡</span><span><b>Написать код</b><small>Функции, тесты и отладка</small></span><span class="suggest-arrow">↗</span></button>
+              <button class="suggestion" data-prompt="Проведи code review этого кода и укажи на проблемы производительности, безопасности и читаемости:\n\nВставьте код сюда"><span class="suggestion-icon orange">⌕</span><span><b>Проверить код</b><small>Найти ошибки и улучшения</small></span><span class="suggest-arrow">↗</span></button>
+            </div>
+            <div class="model-note"><span class="status-pulse"></span><span>Работает на <b id="currentModelName">Pollinations · Open-source</b></span><button id="welcomeSettings">Изменить ↗</button></div>
+          </div>
+          <div class="chat-log hidden" id="chatLog" aria-live="polite"></div>
+        </section>
+        <div class="composer-wrap"><div class="composer" id="composer"><textarea id="promptInput" rows="1" placeholder="Спросите о коде или опишите задачу..." aria-label="Сообщение AI-агенту"></textarea><div class="composer-toolbar"><div class="composer-tools"><button class="tool-btn" id="attachButton" title="Прикрепить файл (скоро)">＋ <span>Добавить контекст</span></button><span class="tool-divider"></span><button class="model-picker" id="modelPicker"><span class="tiny-orb">✳</span><span id="pickerModel">Pollinations</span><span class="chevron">⌄</span></button></div><button class="send-button" id="sendButton" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button></div></div><div class="composer-foot">ForceCode может допускать ошибки. Проверяйте важные ответы. <span>Enter для отправки · Shift + Enter — новая строка</span></div></div>
+        <div class="toast" id="toast"></div>
+      </main>
+    </div>
+    <div class="modal-backdrop hidden" id="settingsModal"><section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-header"><div><div class="modal-kicker">НАСТРОЙКИ ИИ</div><h2 id="modalTitle">Выберите модель</h2></div><button class="close-modal" id="closeModal" aria-label="Закрыть">×</button></header><p class="modal-intro">У ForceCode нет платных ключей или подписок. Выберите удобный способ подключения.</p><div class="provider-list">
+      <button class="provider-option selected" data-provider="pollinations"><span class="provider-icon cloud">✳</span><span class="provider-copy"><b>Pollinations <span class="tag free-tag">БЕЗ КЛЮЧА</span></b><small>Открытая облачная модель · подключение в один клик</small></span><span class="radio"></span></button>
+      <button class="provider-option" data-provider="ollama"><span class="provider-icon local">⌂</span><span class="provider-copy"><b>Ollama <span class="tag local-tag">ЛОКАЛЬНО</span></b><small>Модель на вашем компьютере · данные не покидают устройство</small></span><span class="radio"></span></button>
+    </div><div class="ollama-field hidden" id="ollamaField"><label for="ollamaUrl">Адрес Ollama</label><div class="url-input"><input id="ollamaUrl" value="http://localhost:11434"/><span>LOCAL</span></div><p>Сначала установите Ollama и скачайте модель, например <code>ollama run qwen2.5-coder:7b</code>. Доступ из браузера может требовать настройки CORS.</p></div><div class="provider-disclaimer"><span>ⓘ</span><p>Pollinations — независимый бесплатный сервис. Доступность и лимиты зависят от сервиса. Не отправляйте конфиденциальный код. Ollama работает локально и не требует интернета после загрузки модели.</p></div><button class="save-settings" id="saveSettings">Сохранить настройки <span>→</span></button><div class="modal-foot">Без аккаунта · Без API-ключей · Открытые модели</div></section></div>
+    <div class="modal-backdrop hidden" id="helpModal"><section class="settings-modal help-modal" role="dialog" aria-modal="true"><header class="modal-header"><div><div class="modal-kicker">НАЧАЛО РАБОТЫ</div><h2>Ваше пространство — ваше</h2></div><button class="close-modal" data-close-help aria-label="Закрыть">×</button></header><p class="modal-intro">ForceCode — лёгкий AI-воркспейс для разработчиков. Начните с вопроса или выберите пример на главном экране.</p><div class="help-points"><div><span>01</span><p><b>Выберите модель</b><small>Облачную без ключа или запустите Ollama на своём компьютере.</small></p></div><div><span>02</span><p><b>Опишите задачу</b><small>Задавайте вопросы, просите объяснить или написать код.</small></p></div><div><span>03</span><p><b>Ваши данные остаются у вас</b><small>История чатов хранится только в локальном хранилище браузера.</small></p></div></div><button class="save-settings" id="helpOkay">Понятно <span>→</span></button></section></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
