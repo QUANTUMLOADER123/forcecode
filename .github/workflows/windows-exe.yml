@@ -12,6 +12,9 @@ on:
       - 'vite.config.js'
       - '.github/workflows/windows-exe.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -26,7 +29,15 @@ jobs:
         shell: pwsh
         run: |
           npm run desktop:package 2>&1 | Tee-Object -FilePath build-output.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE -ne 0) {
+            $buildExitCode = $LASTEXITCODE
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add build-output.txt
+            git commit -m 'CI: record Windows packaging diagnostics'
+            git push
+            exit $buildExitCode
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
